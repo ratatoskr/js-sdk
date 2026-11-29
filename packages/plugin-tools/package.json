@@ -33,8 +33,7 @@
   },
   "files": [
     "bin",
-    "lib",
-    "schema"
+    "lib"
   ],
   "engines": {
     "node": ">=20"

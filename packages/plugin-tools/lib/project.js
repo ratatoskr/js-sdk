@@ -1,8 +1,7 @@
 // A plugin project. package.json's `"wraith"` can override its paths.
 
 import { Validator } from "@cfworker/json-schema";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const manifestFile = "wraith.json";
@@ -34,6 +33,7 @@ export const schemaUrl = "https://hub.wraith.io/schema/v1/wraith.json";
  * @property {"load" | "wait" | "provided"} [clrMode]
  * @property {boolean} [autoLoad]
  * @property {boolean} [library] code for other plugins, with nothing of its own to use
+ * @property {string[]} [provides] features from the hub's list it gives the games it's for, like posing
  * @property {string[]} [depends]
  * @property {Record<string, string>} [devDepends] for building against ones you're working on: a name from depends to its folder or wraith.json. Left out of packages
  */
@@ -116,35 +116,19 @@ export function packagedManifest(text, dir = ".") {
     return JSON.stringify(m, null, 2) + "\n";
 }
 
-/** How long to wait for the hub's schema before going without it. */
-const fetchTimeout = 5000;
-const cacheFile = join(tmpdir(), "wraith-plugin-tools", "wraith.schema.json");
+/** How long to wait for the hub's schema. */
+const fetchTimeout = 15000;
 
-/**
- * The hub's schema, as it is now, so what the hub takes is what passes here. Offline, the last one
- * fetched, else the one this package came with. `WRAITH_SCHEMA_OFFLINE=1` skips the hub.
- */
+/** The hub's schema, as it is now, so what the hub takes is what passes here. Needs the hub. */
 async function loadSchema() {
-    if (process.env.WRAITH_SCHEMA_OFFLINE !== "1") {
-        try {
-            const res = await fetch(schemaUrl, { signal: AbortSignal.timeout(fetchTimeout) });
-            if (res.ok) {
-                const text = await res.text();
-                const fetched = JSON.parse(text);
-                try {
-                    mkdirSync(join(cacheFile, ".."), { recursive: true });
-                    writeFileSync(cacheFile, text);
-                } catch {}
-                return fetched;
-            }
-        } catch {}
+    let res;
+    try {
+        res = await fetch(schemaUrl, { signal: AbortSignal.timeout(fetchTimeout) });
+    } catch (e) {
+        throw new Error(`Can't get ${schemaUrl} to check wraith.json against: ${e.message}`);
     }
-    for (const file of [cacheFile, new URL("../schema/wraith.json", import.meta.url)]) {
-        try {
-            return JSON.parse(readFileSync(file, "utf8"));
-        } catch {}
-    }
-    throw new Error(`Can't get ${schemaUrl}, and there's no copy of it`);
+    if (!res.ok) throw new Error(`Can't get ${schemaUrl} to check wraith.json against: ${res.status} ${res.statusText}`);
+    return res.json();
 }
 
 const schema = await loadSchema();
