@@ -1,7 +1,8 @@
 // A plugin project. package.json's `"wraith"` can override its paths.
 
 import { Validator } from "@cfworker/json-schema";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 export const manifestFile = "wraith.json";
@@ -115,7 +116,38 @@ export function packagedManifest(text, dir = ".") {
     return JSON.stringify(m, null, 2) + "\n";
 }
 
-const schema = JSON.parse(readFileSync(new URL("../schema/wraith.json", import.meta.url), "utf8"));
+/** How long to wait for the hub's schema before going without it. */
+const fetchTimeout = 5000;
+const cacheFile = join(tmpdir(), "wraith-plugin-tools", "wraith.schema.json");
+
+/**
+ * The hub's schema, as it is now, so what the hub takes is what passes here. Offline, the last one
+ * fetched, else the one this package came with. `WRAITH_SCHEMA_OFFLINE=1` skips the hub.
+ */
+async function loadSchema() {
+    if (process.env.WRAITH_SCHEMA_OFFLINE !== "1") {
+        try {
+            const res = await fetch(schemaUrl, { signal: AbortSignal.timeout(fetchTimeout) });
+            if (res.ok) {
+                const text = await res.text();
+                const fetched = JSON.parse(text);
+                try {
+                    mkdirSync(join(cacheFile, ".."), { recursive: true });
+                    writeFileSync(cacheFile, text);
+                } catch {}
+                return fetched;
+            }
+        } catch {}
+    }
+    for (const file of [cacheFile, new URL("../schema/wraith.json", import.meta.url)]) {
+        try {
+            return JSON.parse(readFileSync(file, "utf8"));
+        } catch {}
+    }
+    throw new Error(`Can't get ${schemaUrl}, and there's no copy of it`);
+}
+
+const schema = await loadSchema();
 const validator = new Validator(schema, "2020-12", false);
 
 /** The schema's node at a JSON pointer into a manifest, for its limits. */
@@ -187,8 +219,7 @@ function plain(m, e) {
 }
 
 /**
- * Checks a parsed manifest against the schema the hub uses (schemaUrl), kept in step with it by the
- * hub's `npm run sync-schema`.
+ * Checks a parsed manifest against the schema the hub uses (schemaUrl), fetched from it as this loads.
  * @returns {string[]} what's wrong, empty if nothing
  */
 export function validateManifest(m) {
