@@ -182,9 +182,7 @@ function plain(m, e) {
             return /^#\/games\/\d+$/.test(e.instanceLocation) ? `${at} needs "ids" or "exes"` : `${at} doesn't fit`;
         case "not":
             if (e.instanceLocation !== "#") return `${at} is for plugins only`;
-            return e.keywordLocation.includes("/allOf/0/")
-                ? `has both "supersedes" and "engine": only a game's own plugin can stand in for others`
-                : `has both "description" and "descriptionFile", it's one or the other`;
+            return `has both "description" and "descriptionFile", it's one or the other`;
         case "type": {
             const type = /Expected "([^"]+)"/.exec(e.error)?.[1];
             return `${at} must be ${type === "integer" ? "a whole number" : type === "boolean" ? "true or false" : `a ${type ?? "different type"}`}`;

@@ -85,7 +85,7 @@ test("manifest problems", () => {
     assert.match(problems({ icon: "../icon.png" }), /"icon"/);
     assert.match(problems({ icon: "icon.gif" }), /"icon"/);
     assert.match(problems({ images: ["/a.png"] }), /"images"\[0\] doesn't fit/);
-    assert.match(problems({ engine: "unity", games: [{ ids: ["steam-1"] }], supersedes: ["other"] }), /both "supersedes" and "engine"/);
+    assert.deepEqual(problems({ engine: "unity", games: [{ ids: ["steam-1"] }], supersedes: ["other"] }), "");
     assert.match(problems({ engine: "frostbite" }), /"engine"/);
     assert.match(problems({ engine: { id: "unity", variants: [] } }), /"engine"/);
     assert.throws(() => readManifest(JSON.stringify({ ...base, summary: "" })), /"summary" must be 1-200/);
