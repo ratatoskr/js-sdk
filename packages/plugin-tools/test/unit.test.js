@@ -38,14 +38,13 @@ test("manifest fields", () => {
         title: 'Kai: "free" spending',
         summary: "One line.",
         wraith: "0.2",
-        game: { ids: ["steam-3316940", "gog-1"], exes: ["kai.exe", "kai_dx12.exe"], builds: ["steam:123"] },
-        arches: ["x86"],
+        games: [{ ids: ["steam-3316940", "gog-1"], exes: ["kai.exe", "kai_dx12.exe"], tested: ["steam:123"], arch: "x86" }],
         provider: "js",
         autoLoad: false,
         depends: ["other@1.2"],
     }));
     assert.equal(m.id, "kai_bones");
-    assert.deepEqual(m.arches, ["x86"]);
+    assert.equal(m.games[0].arch, "x86");
     assert.equal(m.autoLoad, false);
     assert.throws(() => readManifest(".{}"), /isn't valid JSON/);
 });
@@ -62,20 +61,23 @@ test("manifest problems", () => {
     assert.match(problems({ apiVersion: "1" }), /"apiVersion" must be a whole number/);
     assert.match(problems({ kind: "theme" }), /"kind"/);
     assert.match(problems({ auto_load: true }), /"auto_load" isn't a field/);
-    assert.match(problems({ game: { builds: [] } }), /needs "ids" or "exes"/);
-    assert.match(problems({ game: { exes: ["kai"] } }), /"exes"/);
-    assert.match(problems({ game: { ids: [] } }), /"ids"/);
-    assert.deepEqual(problems({ game: { ids: ["kai"], hashes: ["ab".repeat(64)] } }), "");
-    assert.match(problems({ game: { ids: ["kai"], hashes: ["ab12"] } }), /"hashes"/);
-    assert.match(problems({ games: [] }), /"games" isn't a field/);
-    assert.match(problems({ arches: ["arm64"] }), /"arches"/);
+    assert.match(problems({ games: [{ tested: [] }] }), /needs "ids" or "exes"/);
+    assert.match(problems({ games: [{ exes: ["kai"] }] }), /"exes"/);
+    assert.match(problems({ games: [{ ids: [] }] }), /"ids"/);
+    assert.deepEqual(problems({ games: [{ ids: ["kai"], tested: ["steam:1", `sha512:${"ab".repeat(64)}`] }] }), "");
+    assert.match(problems({ games: [{ ids: ["kai"], tested: ["sha512:ab12"] }] }), /"tested"/);
+    assert.match(problems({ games: [] }), /"games"/);
+    assert.deepEqual(problems({ games: [{ name: "cs1", schema: "Cs1", ids: ["kai"], arch: "x86", provides: ["camera"] }] }), "");
+    assert.match(problems({ games: [{ ids: ["kai"], arch: "arm" }] }), /"arch"/);
+    assert.match(problems({ arches: ["x64"] }), /"arches" isn't a field/);
     assert.match(problems({ provider: undefined }), /"provider" is required/);
     assert.match(problems({ provider: "cs" }), /"provider"/);
     assert.match(problems({ kind: "project", provider: "js" }), /"provider" is for plugins only/);
     assert.deepEqual(problems({ library: true }), "");
     assert.match(problems({ library: "yes" }), /"library" must be true or false/);
     assert.match(problems({ kind: "project", library: true }), /"library" is for plugins only/);
-    assert.deepEqual(problems({ gameEngine: { id: "unity", variants: ["IL2CPP"] } }), "");
+    assert.deepEqual(problems({ engine: { id: "unity", variants: ["IL2CPP"] } }), "");
+    assert.deepEqual(problems({ engine: "unity", games: [{ exes: ["kai.exe"] }] }), "");
     assert.deepEqual(problems({ repo: "https://github.com/me/kai", tags: ["camera", "quality-of-life"], icon: "icon.png", images: ["images/Menu 1.JPG"] }), "");
     assert.match(problems({ repo: "http://x" }), /"repo"/);
     assert.match(problems({ tags: ["Camera"] }), /"tags"\[0\] doesn't fit. A few words/);
@@ -83,9 +85,9 @@ test("manifest problems", () => {
     assert.match(problems({ icon: "../icon.png" }), /"icon"/);
     assert.match(problems({ icon: "icon.gif" }), /"icon"/);
     assert.match(problems({ images: ["/a.png"] }), /"images"\[0\] doesn't fit/);
-    assert.match(problems({ gameEngine: { id: "unity" }, game: { ids: ["steam-1"] } }), /both "game" and "gameEngine"/);
-    assert.match(problems({ gameEngine: { id: "frostbite" } }), /"gameEngine"."id" must be one of/);
-    assert.match(problems({ gameEngine: { id: "unity", variants: [] } }), /"gameEngine"."variants"/);
+    assert.match(problems({ engine: "unity", games: [{ ids: ["steam-1"] }], supersedes: ["other"] }), /both "supersedes" and "engine"/);
+    assert.match(problems({ engine: "frostbite" }), /"engine"/);
+    assert.match(problems({ engine: { id: "unity", variants: [] } }), /"engine"/);
     assert.throws(() => readManifest(JSON.stringify({ ...base, summary: "" })), /"summary" must be 1-200/);
     assert.deepEqual(problems({ depends: ["freecam"], devDepends: { freecam: "../../libs/freecam/wraith.json" } }), "");
     assert.match(problems({ devDepends: { Freecam: "../freecam" } }), /"devDepends"/);
@@ -123,7 +125,7 @@ test("project from wraith.json", () => {
     const dir = mkdtempSync(join(tmpdir(), "wraith-project-"));
     try {
         assert.throws(() => loadProject(dir), /no wraith\.json/);
-        const m = { id: "kai_bones", kind: "plugin", version: "1.0.0", apiVersion: 1, title: "Kai", summary: "s", arches: ["x86"] };
+        const m = { id: "kai_bones", kind: "plugin", version: "1.0.0", apiVersion: 1, title: "Kai", summary: "s", games: [{ ids: ["kai"], arch: "x86" }] };
         writeFileSync(join(dir, "wraith.json"), JSON.stringify(m));
         assert.throws(() => loadProject(dir), /"provider": "js"/);
         writeFileSync(join(dir, "wraith.json"), JSON.stringify({ ...m, provider: "js" }));

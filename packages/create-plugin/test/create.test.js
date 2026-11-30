@@ -33,7 +33,7 @@ test("wraith.json", (t) => {
     assert.equal(manifest.kind, "plugin");
     assert.equal(manifest.summary, "Tests things.");
     assert.equal(manifest.provider, "js");
-    assert.deepEqual(manifest.game, { exes: ["kai.exe"] });
+    assert.deepEqual(manifest.games, [{ exes: ["kai.exe"] }]);
     if (!wraith || isDevVersion(wraith.version)) assert.equal(manifest.wraith, undefined);
     else assert.equal(manifest.wraith, wraith.version);
     assert.equal(loadProject(dir).name, "test_plugin");

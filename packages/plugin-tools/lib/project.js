@@ -26,9 +26,8 @@ export const schemaUrl = "https://hub.wraith.io/schema/v1/wraith.json";
  * @property {string} [icon] a picture in the package, like icon.png
  * @property {string[]} [images] screenshots in the package
  * @property {string} [wraith]
- * @property {{ ids?: string[], exes?: string[], builds?: string[], hashes?: string[] }} [game] left out means any game
- * @property {{ id: string, variants?: string[] }} [gameEngine] every game made with it, instead of `game`
- * @property {("x64" | "x86")[]} [arches]
+ * @property {Game[]} [games] the games it's for. Left out means any game
+ * @property {string | { id: string, variants?: string[] }} [engine] every game made with it too, like unity. Its games are ones known to be made with it
  * @property {string} [provider]
  * @property {"load" | "wait" | "provided"} [clrMode]
  * @property {boolean} [autoLoad]
@@ -36,6 +35,17 @@ export const schemaUrl = "https://hub.wraith.io/schema/v1/wraith.json";
  * @property {string[]} [provides] features from the hub's list it gives the games it's for, like posing
  * @property {string[]} [depends]
  * @property {Record<string, string>} [devDepends] for building against ones you're working on: a name from depends to its folder or wraith.json. Left out of packages
+ */
+
+/**
+ * @typedef {object} Game one it's for. Any of its ids or exes will do
+ * @property {string} [name] what the plugin calls it, like cs3
+ * @property {string} [schema] its namespace in the plugin's schema family, like Cs3
+ * @property {string[]} [ids]
+ * @property {string[]} [exes]
+ * @property {string[]} [tested] copies it was tested on: store builds like steam:18234455, or sha512: and an exe's hash
+ * @property {"x64" | "x86"} [arch] the one build that runs it
+ * @property {string[]} [provides] what it gives this game, instead of provides
  */
 
 /**
@@ -70,8 +80,9 @@ export function loadProject(root) {
         options = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).wraith ?? {};
     } catch {}
     const entry = options.entry ?? ["src/main.ts", "src/main.js"].find((e) => existsSync(join(root, e))) ?? "src/main.ts";
-    // 32-bit only plugins get 4-byte pointers
-    const pointerSize = options.pointerSize ?? (manifest.arches?.length === 1 && manifest.arches[0] === "x86" ? 4 : 8);
+    // Plugins only for 32-bit games get 4-byte pointers
+    const games = manifest.games ?? [];
+    const pointerSize = options.pointerSize ?? (games.length > 0 && games.every((g) => g.arch === "x86") ? 4 : 8);
     return {
         root,
         name,
@@ -119,8 +130,11 @@ export function packagedManifest(text, dir = ".") {
 /** How long to wait for the hub's schema. */
 const fetchTimeout = 15000;
 
-/** The hub's schema, as it is now, so what the hub takes is what passes here. Needs the hub. */
+/** The hub's schema, as it is now, so what the hub takes is what passes here. Needs the hub, unless
+ * WRAITH_SCHEMA_FILE names a copy, like the hub checkout's. */
 async function loadSchema() {
+    const file = process.env.WRAITH_SCHEMA_FILE;
+    if (file) return JSON.parse(readFileSync(file, "utf8"));
     let res;
     try {
         res = await fetch(schemaUrl, { signal: AbortSignal.timeout(fetchTimeout) });
@@ -140,6 +154,8 @@ function nodeAt(location) {
     for (const part of location.replace(/^#\/?/, "").split("/").filter(Boolean)) {
         const parent = node;
         node = /^\d+$/.test(part) ? node?.items : node?.properties?.[part];
+        // Like games' items, which are `#/$defs/game`
+        if (node?.$ref?.startsWith("#/$defs/")) node = { ...schema.$defs[node.$ref.slice("#/$defs/".length)], description: node.description };
         // A list's items say what they are on the list
         if (node && !node.description && parent?.items === node) node = { ...node, description: parent.description };
     }
@@ -163,11 +179,11 @@ function plain(m, e) {
         case "false":
             return `${at} isn't a field`;
         case "anyOf":
-            return e.instanceLocation === "#/game" ? `"game" needs "ids" or "exes"` : `${at} doesn't fit`;
+            return /^#\/games\/\d+$/.test(e.instanceLocation) ? `${at} needs "ids" or "exes"` : `${at} doesn't fit`;
         case "not":
             if (e.instanceLocation !== "#") return `${at} is for plugins only`;
-            return m.game !== undefined && m.gameEngine !== undefined
-                ? `has both "game" and "gameEngine", it's one or the other`
+            return e.keywordLocation.includes("/allOf/0/")
+                ? `has both "supersedes" and "engine": only a game's own plugin can stand in for others`
                 : `has both "description" and "descriptionFile", it's one or the other`;
         case "type": {
             const type = /Expected "([^"]+)"/.exec(e.error)?.[1];

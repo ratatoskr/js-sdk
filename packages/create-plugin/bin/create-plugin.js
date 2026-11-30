@@ -70,7 +70,7 @@ function manifest({ name, title, summary, author, game }, wraithVersion, apiVers
     const m = { $schema: schemaUrl, id: name, kind: "plugin", version: "0.1.0", apiVersion, title, summary };
     if (author) m.author = author;
     if (wraithVersion) m.wraith = wraithVersion;
-    if (game) m.game = { [/\.exe$/i.test(game) ? "exes" : "ids"]: [game] };
+    if (game) m.games = [{ [/\.exe$/i.test(game) ? "exes" : "ids"]: [game] }];
     m.provider = "js";
     return JSON.stringify(m, null, 2) + "\n";
 }
