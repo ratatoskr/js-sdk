@@ -8,7 +8,7 @@ const { Player } = __NAMESPACE__;
 let playerAddress = 0;
 
 // Wraith draws the window, with a close button, Esc and an entry under the plugin's button on the bar
-const window = Wraith.ui().addWindow({ title: "__TITLE__", menu: "__TITLE__", flags: Wraith.ImGuiWindowFlags.AlwaysAutoResize }, () => {
+const window = Wraith.ui().addWindow({ title: "__TITLE__", icon: "puzzle", flags: Wraith.ImGuiWindowFlags.AlwaysAutoResize }, () => {
     const imgui = Wraith.imgui();
     imgui.TextUnformatted(`Hello from ${Wraith.memory().main().name}`);
     const player = playerAddress === 0 ? null : Player.at(playerAddress);

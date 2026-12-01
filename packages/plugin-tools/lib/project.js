@@ -46,6 +46,7 @@ export const schemaUrl = "https://hub.wraith.io/schema/v1/wraith.json";
  * @property {string[]} [tested] copies it was tested on: store builds like steam:18234455, or sha512: and an exe's hash
  * @property {"x64" | "x86"} [arch] the one build that runs it
  * @property {string[]} [provides] what it gives this game, instead of provides
+ * @property {string[]} [depends] what it needs in this game only, as well as depends
  */
 
 /**
