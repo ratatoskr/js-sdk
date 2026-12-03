@@ -28,7 +28,7 @@ test("wraith.json", (t) => {
     const dir = scaffold(t);
     const manifest = JSON.parse(readFileSync(join(dir, "wraith.json"), "utf8"));
     assert.deepEqual(validateManifest(manifest), []);
-    assert.equal(manifest.$schema, "https://hub.wraith.io/schema/v1/wraith.json");
+    assert.equal(manifest.$schema, "https://wraith.io/schema/v1/wraith.json");
     assert.equal(manifest.id, "test_plugin");
     assert.equal(manifest.kind, "plugin");
     assert.equal(manifest.summary, "Tests things.");

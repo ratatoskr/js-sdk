@@ -4,7 +4,7 @@
 [![License](https://img.shields.io/github/license/ratatoskr/js-sdk)](https://github.com/ratatoskr/js-sdk/blob/main/LICENSE)
 [![create-plugin](https://img.shields.io/npm/v/@ratatoskr.io/create-plugin?label=create-plugin)](https://www.npmjs.com/package/@ratatoskr.io/create-plugin)
 [![plugin-tools](https://img.shields.io/npm/v/@ratatoskr.io/plugin-tools?label=plugin-tools)](https://www.npmjs.com/package/@ratatoskr.io/plugin-tools)
-[![Docs](https://img.shields.io/badge/docs-docs.wraith.io-blue)](https://docs.wraith.io/plugins/js/setup/)
+[![Docs](https://img.shields.io/badge/docs-wraith.io%2Fdocs-blue)](https://wraith.io/docs/plugins/js/setup/)
 
 Write Wraith plugins in TypeScript or JavaScript.
 
@@ -12,16 +12,16 @@ Pre-release. Expect breaking changes.
 
 ## Want to download?
 
-Get the Wraith app from [wraith.io](https://wraith.io). It installs Wraith, finds your games, and installs mods from the [Hub](https://hub.wraith.io). New to it? [Start here](https://docs.wraith.io/play/).
+Get the Wraith app from [wraith.io](https://wraith.io). It installs Wraith, finds your games, and installs mods from the [Hub](https://wraith.io). New to it? [Start here](https://wraith.io/docs/play/).
 
-Making a plugin? The [docs](https://docs.wraith.io/plugins/js/setup/) walk you through it.
+Making a plugin? The [docs](https://wraith.io/docs/plugins/js/setup/) walk you through it.
 
 ## Packages
 
 - [`@ratatoskr.io/create-plugin`](packages/create-plugin) makes a new plugin: `npm create @ratatoskr.io/plugin my-plugin`
 - [`@ratatoskr.io/plugin-tools`](packages/plugin-tools) builds, type checks and packs them
 
-Start with [Setting up](https://docs.wraith.io/plugins/js/setup/) in the docs.
+Start with [Setting up](https://wraith.io/docs/plugins/js/setup/) in the docs.
 
 ## Building
 

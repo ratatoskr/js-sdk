@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const manifestFile = "wraith.json";
-export const schemaUrl = "https://hub.wraith.io/schema/v1/wraith.json";
+export const schemaUrl = "https://wraith.io/schema/v1/wraith.json";
 
 /**
  * wraith.json, see schemaUrl.

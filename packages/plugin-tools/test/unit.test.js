@@ -30,7 +30,7 @@ test("zip round-trip", () => {
 
 test("manifest fields", () => {
     const m = readManifest(JSON.stringify({
-        $schema: "https://hub.wraith.io/schema/v1/wraith.json",
+        $schema: "https://wraith.io/schema/v1/wraith.json",
         id: "kai_bones",
         kind: "plugin",
         version: "1.2.0",

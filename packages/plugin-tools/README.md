@@ -12,7 +12,7 @@ wraith-plugin wraith   which Wraith it builds against
 
 The typings come from the Wraith it finds: `WRAITH` (its `wraith.exe` or folder), the Wraith app's install, or `PATH`. Without one, it downloads the latest release.
 
-See [Setting up](https://docs.wraith.io/plugins/js/setup/) and [Sharing](https://docs.wraith.io/plugins/js/sharing/) in the docs.
+See [Setting up](https://wraith.io/docs/plugins/js/setup/) and [Sharing](https://wraith.io/docs/plugins/js/sharing/) in the docs.
 
 Wraith runs on Windows, so plugins build there.
 

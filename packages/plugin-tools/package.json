@@ -13,7 +13,7 @@
     "esbuild",
     "cli"
   ],
-  "homepage": "https://docs.wraith.io/plugins/js/setup/",
+  "homepage": "https://wraith.io/docs/plugins/js/setup/",
   "bugs": {
     "url": "https://github.com/ratatoskr/js-sdk/issues"
   },
